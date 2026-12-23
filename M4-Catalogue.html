@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>M4 Catalogue Builder</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;color:#e7edf7;background:#0d1420;color-scheme:dark;--line:#2b394d;--muted:#a7b6ca;--mint:#63efd7;--yellow:#ffdc64}
+body{max-width:1080px;margin:auto;padding:28px clamp(14px,4vw,46px)}
+header,footer,.bar,.actions,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.logo{display:flex;gap:4px;transform:skew(-18deg);margin:0 3px}
+.logo i{width:9px;height:26px;background:#f97a68}.logo i:nth-child(2){background:var(--yellow)}.logo i:nth-child(3){background:var(--mint)}.logo i:last-child{background:#72abff}
+strong{font-weight:720}
+header strong{letter-spacing:1.5px;font:700 15px monospace}
+aside{margin-left:auto;color:var(--mint);font:13px monospace}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.7px;margin:30px 0 4px}
+p{color:var(--muted);line-height:1.6;margin:6px 0 18px;font-size:15px}
+section{background:#141f30;border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:20px 0}
+#drop{display:flex;align-items:center;gap:20px;padding:26px;flex-wrap:wrap;border:1px dashed #537087;background:linear-gradient(110deg,#192d3d,#121f31)}
+#drop.hover{border-color:var(--mint);background:#203d44}
+#drop p{margin:4px 0 0;font-size:14px}
+#drop svg{color:var(--mint)}
+button,input{font:inherit;border:1px solid #394961;padding:11px 16px;border-radius:8px;background:#1a283c;color:inherit}
+button{font-weight:650;cursor:pointer;font-size:14px}
+button:hover{border-color:white}button:focus-visible,input:focus-visible{outline:3px solid #8acbff}
+button:disabled{cursor:default;opacity:.48}
+#choose{margin-left:auto;background:var(--mint);color:#10252b;border:0}
+#save{background:var(--yellow);color:#151922;border:0}
+.bar{padding:16px 20px;justify-content:space-between}
+.filters{gap:6px}.filters button{background:transparent;font:14px monospace;padding:7px 10px;border-color:transparent}
+.filters button[aria-pressed=true]{color:var(--mint);border-color:#3e676b;background:#18383f}
+input{min-width:0;width:210px;padding:8px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+th,td{border-top:1px solid var(--line);padding:12px 20px;font-size:14px}
+th{background:#101a29;font:12px monospace;color:var(--muted);letter-spacing:1px}
+th:nth-child(2){width:95px}th:nth-child(3){width:118px}th:last-child{width:110px;text-align:right}
+td:last-child{text-align:right}td:not(:first-child){font:14px monospace}td:first-child{overflow-wrap:anywhere}
+small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.DSK{color:#83bbff}.SNA{color:#d1a4ff}.CPR{color:var(--mint)}
+#empty{padding:34px 18px;text-align:center;color:var(--muted)}
+#summary{font-size:14px}.actions{margin-left:auto}#bottom{border-bottom:1px solid var(--line)}
+details{margin:16px 0;color:var(--muted);font-size:14px}summary{cursor:pointer;color:#e7edf7}
+#issues summary{color:var(--yellow)}li{margin-bottom:7px;overflow-wrap:anywhere}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font:12px monospace}
+code{color:var(--mint)}[hidden]{display:none!important}
+@media(max-width:620px){#drop{padding:18px;gap:12px}#choose,input{width:100%}th,td{padding:10px}th:nth-child(2){width:66px}th:nth-child(3),td:nth-child(3){display:none}th:last-child{width:84px}.bar{padding:12px}.actions{margin:0}aside{font-size:11px}}
+</style>
+<header><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>M4 / AMSTRAD CPC</strong><aside>● Offline tool</aside></header>
+<main>
+<h1>Catalogue builder</h1>
+<p>Turn your game folders into a static M4 catalogue. Everything stays on this computer.</p>
+<section id="drop">
+<svg width="54" height="48" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 39V7h18l6 6h21v8M3 40l7-19h41l-7 19Z"/><path d="M19 30h17" /></svg>
+<div><strong>Drop game folders here</strong><p>Scans subfolders for DSK, CPR and SNA images.</p></div>
+<button id="choose">Choose folder</button>
+<input hidden type="file" id="picker" webkitdirectory multiple>
+</section>
+<section>
+<div class="bar" id="bottom"><strong id="summary" role="status">No games selected</strong>
+<div class="actions"><button id="clear" disabled>Clear</button><button id="save" disabled>Download ZIP</button></div></div>
+<div class="bar"><div class="filters" id="types"></div><input type="search" id="search" placeholder="Find a title…" aria-label="Filter preview by title"></div>
+<table><thead><tr><th>TITLE / SOURCE</th><th>TYPE</th><th>SIZE</th><th>ID</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty">Choose a folder to preview its games.</div>
+<div class="bar" id="pages" hidden><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+</section>
+<details id="issues" hidden><summary id="issueTitle"></summary><ul id="warnings"></ul></details>
+<p id="result" role="status"></p>
+<details><summary>How do I use the catalogue?</summary>
+<p>Choose a parent folder or add several folders. Use a common parent for identical paths. The preview filters only change what you see. Download ZIP includes every accepted image. Only share games you have permission to distribute.</p>
+<p>Unzip into a fresh site directory. Serve <code>index.m4</code> and the <code>files</code> directory together over HTTP. Above 32 games, additional lists are named <code>index2.m4</code>, <code>index3.m4</code> and so on. Each list is independent. In M4 Navigator, press R to choose a configured catalogue.</p>
+<p>File headers and lengths are checked, but compatibility with a particular machine is not guaranteed. IDs depend on paths relative to the chosen folder. Keep paths stable to retain save names. ZIP export supports archives below 4 GiB.</p>
+</details>
+</main>
+<footer><span>M4 NAVIGATOR / STATIC CATALOGUE</span><span>32 games per index</span></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), enc=new TextEncoder();
+let games=[],warnings=[],ignored=0,filter="All",page=0,busy=false;
+const ids=new Map(), sizeText=n=>Math.ceil(n/1024)+" KiB";
+const crcTable=Uint32Array.from({length:256},(_,n)=>{
+  for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);
+  return n>>>0;
+});
+function crc(bytes){
+  let n=0xffffffff;
+  for(const v of bytes)n=crcTable[(n^v)&255]^(n>>>8);
+  return (~n)>>>0;
+}
+function gameID(path){
+  return crc(enc.encode(path.normalize("NFC"))).toString(36).toUpperCase().padStart(6,"0").slice(-6);
+}
+function titleFor(path,id){
+  return path.split("/").pop().slice(0,-4).normalize("NFKD").replace(/[^\x00-\x7F]/g,"")
+    .replace(/[^!-~]|[_\x60]/g," ").trim().replace(/ +/g," ").slice(0,64).trim()||"Game "+id;
+}
+function mediaType(bytes,size){
+  const starts=s=>[...s].every((v,i)=>bytes[i]===v.charCodeAt(0));
+  const view=new DataView(bytes.buffer);
+  if(starts("RIFF")&&String.fromCharCode(...bytes.slice(8,14))==="AMS!cb"&&view.getUint32(4,true)+8===size)return "CPR";
+  const kib=view.getUint16(107,true);
+  if(starts("MV - SNA")&&[64,128].includes(kib)&&size===256+kib*1024)return "SNA";
+  const count=bytes[48]*bytes[49];
+  if(bytes[48]>=1&&bytes[48]<=102&&[1,2].includes(bytes[49])){
+    if(starts("MV - CPC")&&!bytes[50]&&bytes[51]&&size===256*(1+count*bytes[51]))return "DSK";
+    if(starts("EXTENDED CPC DSK")){
+      const blocks=bytes.slice(52,52+count).reduce((a,b)=>a+b,0);
+      if(blocks&&size===256*(blocks+1))return "DSK";
+    }
+  }
+  throw Error("Unsupported header or incomplete image");
+}
+function record(g){
+  const desc="Gaming related stuff > "+g.type+" > "+sizeText(g.file.size);
+  return g.id+g.title.padEnd(64)+desc.padEnd(164);
+}
+function compare(a,b){
+  const key=g=>g.title.toUpperCase().padEnd(64)+g.id;
+  return key(a)<key(b)?-1:key(a)>key(b)?1:0;
+}
+function node(tag,text,parent,cls){
+  const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;
+}
+function render(){
+  $("types").replaceChildren();
+  for(const type of ["All","CPR","DSK","SNA"]){
+    const n=type==="All"?games.length:games.filter(g=>g.type===type).length;
+    const btn=node("button",type+" "+n,$("types"));
+    btn.setAttribute("aria-pressed",String(filter===type));
+    btn.onclick=()=>{filter=type;page=0;render()};
+  }
+  const query=$("search").value.toLowerCase().trim();
+  const view=games.filter(g=>(filter==="All"||filter===g.type)&&g.title.toLowerCase().includes(query));
+  $("rows").replaceChildren();
+  for(const g of view.slice(page*32,page*32+32)){
+    const row=node("tr","",$("rows")), name=node("td",g.title,row);
+    node("small",g.path,name);node("td",g.type,row,g.type);node("td",sizeText(g.file.size),row);node("td",g.id,row);
+  }
+  $("empty").hidden=view.length>0;
+  $("empty").textContent=games.length?"No games match the preview filter.":"Choose a folder to preview its games.";
+  $("pages").hidden=view.length<=32;
+  $("page").textContent="Page "+(page+1)+" of "+Math.ceil(view.length/32);
+  $("prev").disabled=!page;$("next").disabled=(page+1)*32>=view.length;
+  $("issues").hidden=!warnings.length;
+  $("issueTitle").textContent="Skipped images ("+warnings.length+")";
+  $("warnings").replaceChildren();
+  for(const s of warnings.slice(0,100))node("li",s,$("warnings"));
+  if(warnings.length>100)node("li","Showing the first 100 issues",$("warnings"));
+  const count=games.length, lists=Math.ceil(count/32);
+  $("summary").textContent=(count?count+" game"+(count===1?"":"s")+" · "+lists+" index"+(lists===1?"":"es"):"No games selected")+(ignored?" · "+ignored+" other file"+(ignored===1?"":"s")+" ignored":"");
+  $("clear").disabled=busy||!(count||warnings.length||ignored);
+  $("save").disabled=busy||!count;
+  $("choose").disabled=busy;
+  $("choose").textContent=count?"Add folder":"Choose folder";
+}
+async function scan(items){
+  if(busy)return;
+  busy=true;render();$("result").textContent="Reading folders…";
+  let n=0;
+  try{
+    for await (const {file,path} of items){
+      if(path.split("/").some(p=>p.startsWith("."))||!/[.](dsk|cpr|sna)$/i.test(path)){ignored++;continue}
+      try{
+        if(file.size<256||file.size>=16777216)throw Error("Outside supported image size");
+        const header=new Uint8Array(await file.slice(0,256).arrayBuffer());
+        const type=mediaType(header,file.size);
+        if(type!==path.slice(-3).toUpperCase())throw Error("Header indicates "+type);
+        const id=gameID(path);
+        if(ids.has(id))throw Error("Same ID as "+ids.get(id)+". Choose a shared parent folder or rename one file.");
+        ids.set(id,path);
+        games.push({id,path,file,type,title:titleFor(path,id)});
+      }catch(e){warnings.push(path+" — "+e.message)}
+      if(++n%25===0)$("result").textContent="Checked "+n+" images…";
+    }
+    $("result").textContent=games.length>32?"This collection spans multiple indexes. Each one holds up to 32 games.":"";
+  }catch(e){$("result").textContent="Scan interrupted. Clear and retry. "+e.message}
+  finally{busy=false;games.sort(compare);page=0;render()}
+}
+async function* walk(entry,base=""){
+  if(entry.name.startsWith("."))return;
+  if(entry.isFile){
+    const file=await new Promise((ok,fail)=>entry.file(ok,fail));
+    yield {file,path:base+entry.name};
+  }else if(entry.isDirectory){
+    const reader=entry.createReader();
+    while(true){
+      const batch=await new Promise((ok,fail)=>reader.readEntries(ok,fail));
+      if(!batch.length)return;
+      for(const child of batch)yield* walk(child,base+entry.name+"/");
+    }
+  }
+}
+async function* dropped(roots){
+  for(const root of roots){
+    if(!root)throw Error("Use Choose folder in this browser.");
+    for await(const item of walk(root)){
+      if(root.isDirectory)item.path=item.path.slice(root.name.length+1);
+      yield item;
+    }
+  }
+}
+$("choose").onclick=()=>$("picker").click();
+$("picker").onchange=e=>{
+  const list=Array.from(e.target.files,file=>({file,path:(file.webkitRelativePath||file.name).replace(/^[^/]+\//,"")}));
+  e.target.value="";scan(list);
+};
+for(const ev of ["dragover","drop"])window.addEventListener(ev,e=>e.preventDefault());
+$("drop").ondragover=()=>$("drop").classList.add("hover");
+$("drop").ondragleave=()=>$("drop").classList.remove("hover");
+$("drop").ondrop=e=>{
+  $("drop").classList.remove("hover");
+  scan(dropped(Array.from(e.dataTransfer.items,i=>i.webkitGetAsEntry?.())));
+};
+$("search").oninput=()=>{page=0;render()};
+$("prev").onclick=()=>{page--;render()};
+$("next").onclick=()=>{page++;render()};
+$("clear").onclick=()=>{
+  games=[];ids.clear();warnings=[];ignored=page=0;filter="All";
+  $("search").value=$("result").textContent="";render();
+};
+// Classic ZIP, stored entries. Keep the original File blobs for the payloads.
+async function archive(){
+  const parts=[],directory=[];
+  let offset=0;
+  async function add(path,blob){
+    const name=enc.encode(path),bytes=new Uint8Array(await blob.arrayBuffer());
+    if(directory.length>=65534||offset+blob.size+30+name.length>=2**32)throw Error("Split this collection into smaller folders for ZIP export.");
+    const header=new Uint8Array(30+name.length),v=new DataView(header.buffer);
+    v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,33,true);
+    v.setUint32(14,crc(bytes),true);v.setUint32(18,blob.size,true);v.setUint32(22,blob.size,true);
+    v.setUint16(26,name.length,true);header.set(name,30);
+    const central=new Uint8Array(46+name.length),c=new DataView(central.buffer);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);
+    central.set(header.subarray(4,30),6);c.setUint32(42,offset,true);central.set(name,46);
+    parts.push(header,blob);directory.push(central);offset+=header.length+blob.size;
+  }
+  for(let i=0;i<games.length;i+=32){
+    const index="*02*"+" ".repeat(234)+games.slice(i,i+32).map(record).join("");
+    await add(i?"index"+(1+i/32)+".m4":"index.m4",new Blob([index]));
+  }
+  for(const [i,g] of games.entries()){
+    $("result").textContent="Packing "+(i+1)+" of "+games.length+" · "+g.title;
+    await add("files/"+g.id,g.file);
+  }
+  const end=new Uint8Array(22),v=new DataView(end.buffer);
+  const length=directory.reduce((n,h)=>n+h.length,0);
+  if(offset+length+22>=2**32)throw Error("ZIP exceeds 4 GiB. Use smaller collections.");
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,directory.length,true);v.setUint16(10,directory.length,true);
+  v.setUint32(12,length,true);v.setUint32(16,offset,true);
+  return new Blob([...parts,...directory,end],{type:"application/zip"});
+}
+$("save").onclick=async()=>{
+  busy=true;render();
+  try{
+    const zip=await archive(),a=document.createElement("a");
+    a.href=URL.createObjectURL(zip);a.download="M4-Catalogue.zip";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $("result").textContent="ZIP prepared. Extract it into a fresh folder on your HTTP server.";
+  }catch(e){$("result").textContent="Export failed. "+e.message}
+  finally{busy=false;render()}
+};
+render();
+</script>
+</html>

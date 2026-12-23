@@ -1,0 +1,2 @@
+06778aeda33a60d5d584899a2142731a04cc3e4affbd2526f8692c3f4457d891  M4-Catalogue.html
+45c1bed58759e1ba9ed9dbc29e090016cd4877a05fcfb8bfe407cb57522e400a  M4-Catalogue-Builder-v1.0.zip
