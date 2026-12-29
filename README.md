@@ -1,6 +1,6 @@
 # M4 Catalogue Builder
 
-**[Download v1.0 ZIP](https://github.com/sosborne-godaddy/M4-Catalogue-Builder/releases/download/v1.0/M4-Catalogue-Builder-v1.0.zip)** · [Offline HTML builder](https://github.com/sosborne-godaddy/M4-Catalogue-Builder/releases/download/v1.0/M4-Catalogue.html) · [Release notes](https://github.com/sosborne-godaddy/M4-Catalogue-Builder/releases/tag/v1.0)
+**[Download v1.0 ZIP](https://github.com/flibblesan1984/M4-Catalogue-Builder/releases/download/v1.0/M4-Catalogue-Builder-v1.0.zip)** · [Offline HTML builder](https://github.com/flibblesan1984/M4-Catalogue-Builder/releases/download/v1.0/M4-Catalogue.html) · [Release notes](https://github.com/flibblesan1984/M4-Catalogue-Builder/releases/tag/v1.0)
 
 Build a static HTTP catalogue from nested game folders. The scanners
 check headers and sizes, skip unsupported files and sort by title. They
