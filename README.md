@@ -108,3 +108,9 @@ An index begins with ASCII `*02*` and 234 spaces. Each record has a
 with spaces. There are no line breaks. The description begins with
 `Gaming related stuff > CPR > ` or the corresponding type for compatibility
 with the existing filter. The maximum index size is 7,726 bytes.
+
+## Licence
+
+The [MIT License](LICENSE) covers the offline HTML builder, Python tools and included Save Counter demo. Keep the copyright and permission notice with copies or substantial portions of this software.
+
+Games and other files you add to a catalogue keep their own terms. Obtain permission before sharing them.
